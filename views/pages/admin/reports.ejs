@@ -1,0 +1,135 @@
+<div class="reports-page">
+  <div class="reports-header">
+    <h2 class="reports-title">Monthly Analytics</h2>
+    <p class="reports-subtitle">Analisis performa penjualan, pembayaran, dan produk terlaris.</p>
+  </div>
+
+  <section class="reports-filter-card">
+    <form method="GET" action="/admin/reports" class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label reports-label">Bulan</label>
+        <select name="month" class="form-select">
+          <% for (let i = 1; i <= 12; i += 1) { %>
+            <option value="<%= i %>" <%= i === selectedMonth ? "selected" : "" %>>Bulan <%= i %></option>
+          <% } %>
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label reports-label">Tahun</label>
+        <input type="number" name="year" class="form-control" value="<%= selectedYear %>">
+      </div>
+
+      <div class="col-md-4 d-flex align-items-end">
+        <button class="btn btn-dark w-100" type="submit">Apply Filter</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="reports-metrics-grid">
+    <article class="reports-metric-card">
+      <p class="reports-metric-label">Total Revenue</p>
+      <p class="reports-metric-value">Rp <%= Number(totalRevenue || 0).toLocaleString("id-ID") %></p>
+      <p class="reports-metric-hint">Order paid pipeline</p>
+    </article>
+
+    <article class="reports-metric-card">
+      <p class="reports-metric-label">Total Orders</p>
+      <p class="reports-metric-value"><%= Number(totalOrders || 0).toLocaleString("id-ID") %></p>
+      <p class="reports-metric-hint">Paid, processing, ready, completed</p>
+    </article>
+
+    <article class="reports-metric-card">
+      <p class="reports-metric-label">Avg Order Value</p>
+      <p class="reports-metric-value">
+        Rp <%= Number(avgOrderValue || 0).toLocaleString("id-ID") %>
+      </p>
+      <p class="reports-metric-hint">Rata-rata nilai order</p>
+    </article>
+    
+    <article class="reports-metric-card">
+      <p class="reports-metric-label">Completed Orders</p>
+      <p class="reports-metric-value">
+        <%= Number(completedOrders || 0).toLocaleString("id-ID") %>
+      </p>
+      <p class="reports-metric-hint">Order selesai periode ini</p>
+    </article>
+    
+  </section>
+
+  <section class="reports-chart-card reports-chart-card-wide">
+    <div class="reports-card-head">
+      <h3>Revenue Harian</h3>
+      <p>Performa pendapatan per hari dalam bulan terpilih.</p>
+    </div>
+    <div class="reports-chart-wrap">
+      <canvas id="dailyRevenueChart" aria-label="Daily revenue chart"></canvas>
+    </div>
+  </section>
+
+  <section class="reports-grid-2">
+    <article class="reports-chart-card">
+      <div class="reports-card-head">
+        <h3>Revenue by Payment Method</h3>
+        <p>Distribusi nilai pembayaran sukses.</p>
+      </div>
+      <div class="reports-chart-wrap">
+        <canvas id="paymentMethodChart" aria-label="Payment method chart"></canvas>
+      </div>
+    </article>
+
+    <article class="reports-chart-card">
+      <div class="reports-card-head">
+        <h3>Order Status Breakdown</h3>
+        <p>Sebaran status order pada periode yang sama.</p>
+      </div>
+      <div class="reports-chart-wrap">
+        <canvas id="orderStatusChart" aria-label="Order status chart"></canvas>
+      </div>
+    </article>
+  </section>
+
+  <section class="reports-chart-card">
+    <div class="reports-card-head">
+      <h3>Top Selling Products</h3>
+      <p>Top 5 produk berdasarkan total quantity terjual.</p>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table align-middle reports-table mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Produk</th>
+            <th scope="col" class="text-end">Qty Terjual</th>
+            <th scope="col" class="text-end">Revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!reportData || !Array.isArray(reportData.topProducts) || reportData.topProducts.length === 0) { %>
+            <tr>
+              <td colspan="3" class="text-center text-muted py-4">Belum ada data produk pada periode ini.</td>
+            </tr>
+          <% } %>
+
+          <% (reportData?.topProducts || []).forEach((item) => { %>
+            <tr>
+              <td><strong><%= item.name %></strong></td>
+              <td class="text-end"><%= Number(item.quantity || 0).toLocaleString("id-ID") %></td>
+              <td class="text-end">Rp <%= Number(item.revenue || 0).toLocaleString("id-ID") %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script id="reports-json" type="application/json"><%- JSON.stringify(reportData || {
+  dailyRevenue: { labels: [], data: [] },
+  paymentMethods: { labels: [], data: [] },
+  orderStatuses: { labels: [], data: [] },
+  topProducts: [],
+}) %></script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="/js/admin/reports.js"></script>

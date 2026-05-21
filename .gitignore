@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+
+# env
+.env
+.ENV
+
+# logs
+*.log
+npm-debug.log*
+
+# backups
+backup/
+*.sql
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/settings.json
+
+# uploads sementara
+tmp/
+temp/
+
+# build/cache
+dist/
+.cache/
+
+# ngrok
+ngrok.exe

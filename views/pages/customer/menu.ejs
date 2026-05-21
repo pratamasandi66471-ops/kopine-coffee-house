@@ -1,0 +1,232 @@
+<%
+const menuProducts = Array.isArray(products) ? products : [];
+const menuCategories = Array.isArray(categories) ? categories : [];
+const categoryCountMap = categoryCounts && typeof categoryCounts === "object" ? categoryCounts : {};
+
+const activeCategory = selectedCategory ? String(selectedCategory) : "";
+const activeSort = selectedSort || "newest";
+const activeQuery = String(searchQuery || "").trim();
+
+const shownCount = typeof filteredCount === "number" ? filteredCount : menuProducts.length;
+const totalProductCount = typeof totalCount === "number" ? totalCount : menuProducts.length;
+const isEmptyOnLoad = menuProducts.length === 0;
+
+const buildMenuUrl = ({ q, category, sort } = {}) => {
+    const nextQuery = q !== undefined ? String(q || "").trim() : activeQuery;
+    const nextCategory = category !== undefined ? String(category || "") : activeCategory;
+    const nextSort = sort !== undefined ? String(sort || "") : activeSort;
+
+    const params = new URLSearchParams();
+
+    if (nextQuery) {
+        params.set("q", nextQuery);
+    }
+
+    if (nextCategory) {
+        params.set("category", nextCategory);
+    }
+
+    if (nextSort && nextSort !== "newest") {
+        params.set("sort", nextSort);
+    }
+
+    const queryString = params.toString();
+    return queryString ? `/menu?${queryString}` : "/menu";
+};
+%>
+
+<section class="menu-page-shell">
+    <div class="menu-page-container container-xxl">
+        <div class="menu-page-layout">
+            <aside class="menu-page-sidebar-column d-none d-lg-block">
+                <div class="menu-page-sidebar">
+                    <h2 class="menu-page-sidebar-title">Filter Kategori</h2>
+
+                    <ul class="menu-page-category-list">
+                        <li>
+                            <a href="<%= buildMenuUrl({ category: "" }) %>" class="menu-page-category-item <%= !activeCategory ? "is-active" : "" %>">
+                                <span class="menu-page-category-label">
+                                    <i class="bi bi-grid"></i>
+                                    Semua Produk
+                                </span>
+                                <span class="menu-page-category-count"><%= totalProductCount %></span>
+                            </a>
+                        </li>
+
+                        <% menuCategories.forEach((category) => { %>
+                            <% const categoryKey = String(category.id); %>
+                            <% const categoryCount = categoryCountMap[categoryKey] || 0; %>
+                            <li>
+                                <a href="<%= buildMenuUrl({ category: category.id }) %>" class="menu-page-category-item <%= activeCategory === categoryKey ? "is-active" : "" %>">
+                                    <span class="menu-page-category-label">
+                                        <i class="bi bi-cup-hot"></i>
+                                        <%= category.name %>
+                                    </span>
+                                    <span class="menu-page-category-count"><%= categoryCount %></span>
+                                </a>
+                            </li>
+                        <% }) %>
+                    </ul>
+
+                    <div class="menu-page-price-filter">
+                        <h3 class="menu-page-subtitle">Filter Harga</h3>
+                        <input class="form-range" type="range" min="0" max="100000" value="100000" disabled>
+                        <div class="menu-page-price-labels">
+                            <span>Rp 0</span>
+                            <span>Rp 100.000</span>
+                        </div>
+                        <button type="button" class="btn menu-page-filter-btn" disabled>Terapkan Filter</button>
+                    </div>
+
+                    <div class="menu-page-promo">
+                        <img src="/images/placeholder.jpg" alt="Promo kopi" class="menu-page-promo-image">
+                        <div>
+                            <p class="menu-page-promo-title">Nikmati hari mu dengan kopi terbaik</p>
+                            <p class="menu-page-promo-text">Dapatkan promo menarik setiap hari!</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="menu-page-content-column">
+                <div class="menu-page-header-top">
+                    <div>
+                        <h1 class="menu-page-title">Menu</h1>
+                        <p class="menu-page-description">Temukan minuman dan makanan favoritmu di sini</p>
+                    </div>
+
+                    <button class="btn menu-page-mobile-filter-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuFilterOffcanvas" aria-controls="menuFilterOffcanvas">
+                        <i class="bi bi-sliders"></i>
+                        Filter
+                    </button>
+                </div>
+
+                <form method="GET" action="/menu" class="menu-page-toolbar">
+                    <% if (activeCategory) { %>
+                        <input type="hidden" name="category" value="<%= activeCategory %>">
+                    <% } %>
+
+                    <label class="menu-page-search">
+                        <i class="bi bi-search"></i>
+                        <input id="menuSearchInput" type="text" name="q" value="<%= activeQuery %>" placeholder="Cari produk kopi, teh, atau kue..." aria-label="Cari produk" autocomplete="off">
+                    </label>
+
+                    <select class="form-select menu-page-sort" name="sort" aria-label="Urutan menu" onchange="this.form.submit()">
+                        <option value="newest" <%= activeSort === "newest" ? "selected" : "" %>>Urutkan: Terbaru</option>
+                        <option value="price_asc" <%= activeSort === "price_asc" ? "selected" : "" %>>Urutkan: Harga Termurah</option>
+                        <option value="price_desc" <%= activeSort === "price_desc" ? "selected" : "" %>>Urutkan: Harga Tertinggi</option>
+                    </select>
+
+                    <button type="submit" class="visually-hidden">Terapkan</button>
+                </form>
+
+                <p class="menu-page-count">
+                    Menampilkan <span id="menuShownCount"><%= shownCount %></span> dari <%= totalProductCount %> produk
+                </p>
+
+                <div class="row g-4 menu-page-grid">
+                    <% menuProducts.forEach((product) => { %>
+                        <div class="col-6 col-lg-4 col-xl-3" data-product-column>
+                            <article class="menu-page-card product-card card h-100" data-product-card
+                                data-name="<%= String(product.name || '').toLowerCase() %>"
+                                data-description="<%= String(product.description || '').toLowerCase() %>"
+                                data-category="<%= String(product.category?.name || '').toLowerCase() %>">
+
+                                <div class="menu-page-image-wrap">
+                                    <a href="/product/<%= product.id %>" class="menu-page-image-link" aria-label="Lihat detail <%= product.name %>">
+                                        <img src="<%= getSafeImageUrl(product.image || product.imageUrl) %>" class="menu-page-image" alt="<%= product.name %>">
+                                    </a>
+                                    <button type="button" class="menu-page-favorite-btn" aria-label="Simpan favorit" disabled>
+                                        <i class="bi bi-heart"></i>
+                                    </button>
+                                </div>
+
+                                <div class="card-body d-flex flex-column">
+                                    <h2 class="menu-page-card-title">
+                                        <a href="/product/<%= product.id %>" class="menu-page-card-title-link"><%= product.name %></a>
+                                    </h2>
+                                    <p class="menu-page-card-desc"><%= product.description || "Produk kopi pilihan." %></p>
+                                    <p class="menu-page-price">Rp <%= Number(product.price || 0).toLocaleString("id-ID") %></p>
+                                    <div class="menu-page-card-actions mt-auto">
+                                        <a href="/product/<%= product.id %>" class="btn menu-page-detail-btn">
+                                            <i class="bi bi-eye"></i>
+                                            Detail
+                                        </a>
+                                        <button type="button" class="btn menu-page-add-cart-btn" data-product-id="<%= product.id %>">
+                                           +<i class="bi bi-cart3"></i>
+                                            
+                                        </button>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    <% }) %>
+
+                    <div id="menuEmptyState" class="col-12 <%= isEmptyOnLoad ? "" : "d-none" %>">
+                        <div class="menu-page-empty-state">
+                            Produk tidak ditemukan. Coba ubah kata kunci atau kategori.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="offcanvas offcanvas-start menu-page-offcanvas" tabindex="-1" id="menuFilterOffcanvas" aria-labelledby="menuFilterOffcanvasLabel">
+    <div class="offcanvas-header">
+        <h2 class="offcanvas-title" id="menuFilterOffcanvasLabel">Filter Menu</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <div class="menu-page-sidebar menu-page-sidebar-mobile">
+            <h3 class="menu-page-sidebar-title">Filter Kategori</h3>
+
+            <ul class="menu-page-category-list">
+                <li>
+                    <a href="<%= buildMenuUrl({ category: "" }) %>" class="menu-page-category-item <%= !activeCategory ? "is-active" : "" %>">
+                        <span class="menu-page-category-label">
+                            <i class="bi bi-grid"></i>
+                            Semua Produk
+                        </span>
+                        <span class="menu-page-category-count"><%= totalProductCount %></span>
+                    </a>
+                </li>
+
+                <% menuCategories.forEach((category) => { %>
+                    <% const categoryKey = String(category.id); %>
+                    <% const categoryCount = categoryCountMap[categoryKey] || 0; %>
+                    <li>
+                        <a href="<%= buildMenuUrl({ category: category.id }) %>" class="menu-page-category-item <%= activeCategory === categoryKey ? "is-active" : "" %>">
+                            <span class="menu-page-category-label">
+                                <i class="bi bi-cup-hot"></i>
+                                <%= category.name %>
+                            </span>
+                            <span class="menu-page-category-count"><%= categoryCount %></span>
+                        </a>
+                    </li>
+                <% }) %>
+            </ul>
+
+            <div class="menu-page-price-filter">
+                <h3 class="menu-page-subtitle">Filter Harga</h3>
+                <input class="form-range" type="range" min="0" max="100000" value="100000" disabled>
+                <div class="menu-page-price-labels">
+                    <span>Rp 0</span>
+                    <span>Rp 100.000</span>
+                </div>
+                <button type="button" class="btn menu-page-filter-btn" disabled>Terapkan Filter</button>
+            </div>
+
+            <div class="menu-page-promo">
+                <img src="/images/placeholder.jpg" alt="Promo kopi" class="menu-page-promo-image">
+                <div>
+                    <p class="menu-page-promo-title">Nikmati hari mu dengan kopi terbaik</p>
+                    <p class="menu-page-promo-text">Dapatkan promo menarik setiap hari!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/customer/menu.js"></script>

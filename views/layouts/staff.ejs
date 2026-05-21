@@ -1,0 +1,38 @@
+<div class="staff-shell dashboard-layout" data-sidebar-key="staff-sidebar-state">
+  <%- include("../partials/sidebar-staff") %>
+
+    <button type="button" class="sidebar-overlay" aria-label="Tutup sidebar"></button>
+
+    <div class="staff-main dashboard-main">
+      <header class="staff-topbar">
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="sidebar-toggle-btn" aria-label="Toggle sidebar" aria-expanded="true">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <div>
+          <p class="panel-kicker">Staff Operational Panel</p>
+          <h1>
+            <%= title %>
+          </h1>
+          </div>
+        </div>
+
+        <div class="panel-user">
+          <span class="panel-user-avatar">
+            <i class="bi bi-person-fill"></i>
+          </span>
+          <span>
+            <%= currentUser?.name || "Staff" %>
+          </span>
+        </div>
+      </header>
+
+      <main class="staff-content">
+        <%- include("../partials/alerts") %>
+          <%- body %>
+      </main>
+    </div>
+</div>
+
+<script src="/js/shared/sidebar-toggle.js"></script>

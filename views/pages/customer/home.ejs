@@ -1,0 +1,101 @@
+<%
+const bestSellerItems = typeof bestSellerProducts !== "undefined" && Array.isArray(bestSellerProducts) && bestSellerProducts.length
+    ? bestSellerProducts
+    : [
+        { name: "Es Kopi Susu", description: "Kopi susu khas Web Coffee yang manis dan creamy.", price: 20000, imageUrl: "/images/placeholder.jpg", soldQty: 0 },
+        { name: "Cappuccino", description: "Perpaduan espresso dengan susu yang sempurna.", price: 25000, imageUrl: "/images/placeholder.jpg", soldQty: 0 },
+        { name: "Caramel Macchiato", description: "Manis karamel dengan sentuhan kopi yang pas.", price: 25000, imageUrl: "/images/placeholder.jpg", soldQty: 0 }
+    ];
+
+const mapsLocationUrl = typeof locationUrl !== "undefined" && locationUrl
+    ? locationUrl
+    : "https://www.google.com/maps/search/?api=1&query=Web%20Coffee";
+%>
+
+<section class="home-page-shell p-0">
+    <div class="home-page-hero">
+        <div class="home-page-hero-overlay">
+            <div class="home-page-hero-content">
+                <div class="home-page-accent-line"></div>
+
+                <h1 class="home-page-hero-title">
+                    Good Coffee<br>Good Day
+                </h1>
+
+                <p class="home-page-hero-text">
+                    Kopi berkualitas, suasana nyaman,
+                    teman terbaik untuk harimu.
+                </p>
+
+                <div class="home-page-hero-actions">
+                    <a href="/menu" class="btn home-page-btn home-page-btn-primary">
+                        Lihat Menu
+                        <i class="bi bi-cup-hot ms-1"></i>
+                    </a>
+
+                    <a href="<%= mapsLocationUrl %>" target="_blank" rel="noopener noreferrer"
+                        class="btn home-page-btn home-page-btn-outline">
+
+                        Temukan Lokasi
+                        <i class="bi bi-geo-alt ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="home-page-favorites">
+        <p class="home-page-kicker">Best Seller</p>
+        <h2 class="home-page-section-title">Menu Favorit Kami</h2>
+        <div class="home-page-section-underline"></div>
+
+        <div class="row g-4">
+            <% bestSellerItems.slice(0, 3).forEach((item) => { %>
+                <div class="col-md-4">
+                    <article class="home-page-favorite-card product-card card h-100">
+                        <img src="<%= getSafeImageUrl(item.imageUrl) %>" alt="<%= item.name %>" class="home-page-favorite-image">
+                        <div class="card-body">
+                            <h3 class="home-page-favorite-title"><%= item.name %></h3>
+                            <p class="home-page-favorite-desc"><%= item.description || "Pilihan favorit dari pelanggan Web Coffee." %></p>
+                            <p class="home-page-favorite-price">Rp <%= Number(item.price || 0).toLocaleString("id-ID") %></p>
+                        </div>
+                    </article>
+                </div>
+            <% }) %>
+        </div>
+
+        <div class="home-page-dots" aria-hidden="true">
+            <span class="home-page-dot is-active"></span>
+            <span class="home-page-dot"></span>
+            <span class="home-page-dot"></span>
+        </div>
+    </div>
+
+    <div class="row g-4 home-page-cta-row">
+        <div class="col-md-6">
+            <article class="home-page-cta-card home-page-cta-card-dark">
+                <div class="home-page-cta-icon">
+                    <i class="bi bi-cup-hot"></i>
+                </div>
+                <div class="home-page-cta-content">
+                    <h3>Lihat Menu Kami</h3>
+                    <p>Temukan berbagai pilihan kopi dan minuman favoritmu.</p>
+                    <a href="/menu" class="btn home-page-cta-btn">Lihat Menu</a>
+                </div>
+            </article>
+        </div>
+        <div class="col-md-6">
+            <article class="home-page-cta-card home-page-cta-card-gold">
+                <div class="home-page-cta-icon">
+                    <i class="bi bi-geo-alt"></i>
+                </div>
+                <div class="home-page-cta-content">
+                    <h3>Kunjungi Kami</h3>
+                    <p>Temukan lokasi Web Coffee terdekat dari kamu.</p>
+                    <a href="<%= mapsLocationUrl %>" target="_blank" rel="noopener noreferrer" class="btn home-page-cta-btn">Lihat Lokasi</a>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>

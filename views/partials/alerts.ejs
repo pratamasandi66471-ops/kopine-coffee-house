@@ -1,0 +1,17 @@
+<%
+const flashSuccess = typeof successMessage !== "undefined" && successMessage ? String(successMessage) : "";
+const flashError = typeof errorMessage !== "undefined" && errorMessage ? String(errorMessage) : "";
+const flashWarning = typeof warningMessage !== "undefined" && warningMessage ? String(warningMessage) : "";
+const flashInfo = typeof infoMessage !== "undefined" && infoMessage ? String(infoMessage) : "";
+%>
+
+<div
+  id="toastContainer"
+  class="toast-container-custom"
+  aria-live="polite"
+  aria-atomic="true"
+  data-success-message="<%= flashSuccess %>"
+  data-error-message="<%= flashError %>"
+  data-warning-message="<%= flashWarning %>"
+  data-info-message="<%= flashInfo %>"
+></div>

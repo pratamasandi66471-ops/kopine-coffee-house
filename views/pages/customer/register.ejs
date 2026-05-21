@@ -1,0 +1,65 @@
+<section class="container auth-wrap">
+    <div class="row justify-content-center w-100">
+        <div class="col-lg-6 col-md-8">
+            <div class="auth-box">
+                <h1 class="h4 text-center mb-4">Register</h1>
+
+                <% if (typeof error !== "undefined" && error) { %>
+                    <div class="alert alert-danger"><%= error %></div>
+                <% } %>
+
+                <form method="POST" action="/auth/register" id="registerForm" novalidate>
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <div class="mb-3">
+                        <label class="form-label">Nama</label>
+                        <input type="text" name="name" class="form-control" required>
+                        <div class="invalid-feedback">Nama wajib diisi.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" required>
+                        <div class="invalid-feedback">Email tidak valid.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" class="form-control" required minlength="8">
+                        <div class="invalid-feedback">Minimal 8 karakter.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Konfirmasi Password</label>
+                        <input type="password" name="confirmPassword" class="form-control" required>
+                        <div class="invalid-feedback">Konfirmasi password tidak cocok.</div>
+                    </div>
+
+                    <button class="btn btn-dark w-100" type="submit">Daftar</button>
+                </form>
+
+                <p class="text-center mt-3 mb-0">Sudah punya akun? <a href="/login">Login</a></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    (() => {
+        const form = document.getElementById("registerForm");
+        form?.addEventListener("submit", (event) => {
+            const password = form.password.value;
+            const confirm = form.confirmPassword.value;
+
+            if (password !== confirm) {
+                form.confirmPassword.setCustomValidity("Konfirmasi password tidak cocok");
+            } else {
+                form.confirmPassword.setCustomValidity("");
+            }
+
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                form.classList.add("was-validated");
+            }
+        });
+    })();
+</script>

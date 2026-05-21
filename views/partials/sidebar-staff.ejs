@@ -1,0 +1,69 @@
+<aside class="staff-sidebar dashboard-sidebar p-3 d-flex flex-column min-vh-100 bg-white border-end">
+
+    <div class="mb-4 px-2 d-flex align-items-start justify-content-between gap-2">
+        <div>
+            <div class="fw-bold text-primary">Kopine</div>
+            <small class="text-muted">Staff Operational</small>
+        </div>
+        <button type="button" class="sidebar-close-btn" aria-label="Tutup sidebar">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <nav class="d-flex flex-column gap-1 flex-grow-1">
+
+        <div class="sidebar-section-title text-uppercase mb-2">
+            Main Ops
+        </div>
+
+        <a href="/staff/dashboard" class="sidebar-item <%= activePage === 'dashboard' ? 'active' : '' %>">
+            <i class="bi bi-speedometer2"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="/staff/orders" class="sidebar-item <%= activePage === 'orders' ? 'active' : '' %>">
+            <i class="bi bi-inbox"></i>
+            <span>Incoming Orders</span>
+        </a>
+
+        <div class="sidebar-section-title text-uppercase mt-4 mb-2">
+            Inventory
+        </div>
+
+        <a href="/staff/stock" class="sidebar-item <%= activePage === 'stock' ? 'active' : '' %>">
+            <i class="bi bi-box-seam"></i>
+            <span>Stock Inventory</span>
+        </a>
+
+    </nav>
+
+    <div class="pt-3 border-top">
+
+        <div class="d-flex align-items-center mb-3 px-2">
+
+            <div class="avatar-circle me-2">
+                <%= currentUser ? currentUser.name.charAt(0).toUpperCase() : 'S' %>
+            </div>
+
+            <div class="small fw-semibold">
+                <%= currentUser ? currentUser.name : 'Staff' %>
+            </div>
+
+        </div>
+
+        <form method="POST" action="/auth/logout" class="m-0">
+
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+            <button type="submit" class="sidebar-item logout-btn w-100 border-0 bg-transparent text-start">
+
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Logout</span>
+
+            </button>
+
+        </form>
+
+    </div>
+
+</aside>

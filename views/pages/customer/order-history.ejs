@@ -1,0 +1,134 @@
+<%
+const orderStatusClasses = {
+  pending: "order-history-badge order-history-badge-order-pending",
+  paid: "order-history-badge order-history-badge-order-paid",
+  processing: "order-history-badge order-history-badge-order-processing",
+  ready: "order-history-badge order-history-badge-order-ready",
+  completed: "order-history-badge order-history-badge-order-completed",
+  cancelled: "order-history-badge order-history-badge-order-cancelled",
+};
+
+const paymentStatusClasses = {
+  unpaid: "order-history-badge order-history-badge-payment-unpaid",
+  paid: "order-history-badge order-history-badge-payment-paid",
+  failed: "order-history-badge order-history-badge-payment-failed",
+};
+
+const fallbackImage = "/images/placeholder.jpg";
+%>
+
+<section class="order-history-page">
+  <div class="container order-history-container">
+    <div class="order-history-header">
+      <div>
+        <h2 class="order-history-title">Order History</h2>
+        <p class="order-history-subtitle">Lihat riwayat dan status pesananmu.</p>
+      </div>
+      <a href="/menu" class="order-history-order-again-btn">
+        <i class="bi bi-cup-hot me-2"></i>Pesan Lagi
+      </a>
+    </div>
+
+    <% if (!orders || orders.length === 0) { %>
+      <article class="order-history-empty-card">
+        <i class="bi bi-receipt-cutoff order-history-empty-icon"></i>
+        <h3 class="order-history-empty-title">Belum ada riwayat order.</h3>
+        <p class="order-history-empty-text">Yuk mulai pesan menu favoritmu sekarang.</p>
+        <a href="/menu" class="order-history-track-btn order-history-track-btn-inline">Lihat Menu</a>
+      </article>
+    <% } else { %>
+      <div class="order-history-list">
+        <% (orders || []).forEach((order) => { %>
+          <%
+          const latestPayment = Array.isArray(order.payments) && order.payments.length > 0
+            ? order.payments[0]
+            : null;
+          const paymentMethod = latestPayment?.method || "-";
+          const items = Array.isArray(order.items) ? order.items : [];
+          const thumbnails = items.slice(0, 3);
+          const remainingItems = Math.max(items.length - 3, 0);
+          %>
+
+          <article class="order-history-card">
+            <div class="order-history-media">
+              <div class="order-history-thumbs">
+                <% if (thumbnails.length === 0) { %>
+                  <figure class="order-history-thumb-wrap">
+                    <img
+                      src="<%= fallbackImage %>"
+                      alt="Order item"
+                      class="order-history-thumb"
+                    >
+                  </figure>
+                <% } %>
+
+                <% thumbnails.forEach((item, index) => { %>
+                  <%
+                  const thumbSrc = item?.product?.imageUrl || fallbackImage;
+                  const thumbAlt = item?.product?.name || item?.productName || "Order item";
+                  const showOverlay = remainingItems > 0 && index === thumbnails.length - 1;
+                  %>
+                  <figure class="order-history-thumb-wrap">
+                    <img
+                      src="<%= thumbSrc %>"
+                      alt="<%= thumbAlt %>"
+                      class="order-history-thumb"
+                      loading="lazy"
+                    >
+                    <% if (showOverlay) { %>
+                      <span class="order-history-thumb-more">+<%= remainingItems %></span>
+                    <% } %>
+                  </figure>
+                <% }) %>
+              </div>
+            </div>
+
+            <div class="order-history-content">
+              <div class="order-history-invoice-block">
+                <span class="order-history-label">Invoice</span>
+                <h3 class="order-history-invoice"><%= order.invoiceCode %></h3>
+              </div>
+
+              <div class="order-history-meta-grid">
+                <div class="order-history-meta-item">
+                  <span class="order-history-label">Status</span>
+                  <span class="<%= orderStatusClasses[order.status] || 'order-history-badge order-history-badge-order-pending' %>">
+                    <%= order.status %>
+                  </span>
+                </div>
+
+                <div class="order-history-meta-item">
+                  <span class="order-history-label">Payment</span>
+                  <span class="<%= paymentStatusClasses[order.paymentStatus] || 'order-history-badge order-history-badge-payment-unpaid' %>">
+                    <%= order.paymentStatus %>
+                  </span>
+                </div>
+
+                <div class="order-history-meta-item">
+                  <span class="order-history-label">Method</span>
+                  <strong class="order-history-method"><%= paymentMethod.replace(/_/g, " ") %></strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="order-history-side">
+              <div class="order-history-total-block">
+                <span class="order-history-label">Total</span>
+                <p class="order-history-total">Rp <%= Number(order.totalPrice).toLocaleString("id-ID") %></p>
+                <p class="order-history-date">
+                  <i class="bi bi-calendar3 me-1"></i>
+                  <%= new Date(order.createdAt).toLocaleString("id-ID") %>
+                </p>
+              </div>
+
+              <a href="/order-tracking?orderId=<%= order.id %>" class="order-history-track-btn">
+                Track Order
+                <i class="bi bi-arrow-right ms-2"></i>
+              </a>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>

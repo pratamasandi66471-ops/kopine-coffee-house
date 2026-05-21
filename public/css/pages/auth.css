@@ -1,0 +1,13 @@
+/* customer auth pages (login + register) */
+.auth-wrap {
+    min-height: 72vh;
+    display: flex;
+    align-items: center;
+}
+
+.auth-box {
+    background: #fff;
+    border-radius: 1rem;
+    padding: 2rem;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+}

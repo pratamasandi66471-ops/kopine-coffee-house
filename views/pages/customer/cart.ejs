@@ -1,0 +1,101 @@
+<%
+const cartItems = Array.isArray(cart) ? cart : [];
+const hasItems = cartItems.length > 0;
+%>
+
+<div class="container py-4 cart-checkout-shell cart-shell">
+    <h2 class="mb-4">Your Cart</h2>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="cart-card" data-cart-root>
+                <div data-cart-items>
+                    <% cartItems.forEach((item) => { %>
+                        <div class="row align-items-center mb-4" data-cart-item-row data-item-id="<%= item.id %>" data-item-price="<%= Number(item.price || 0) %>">
+                            <div class="col-md-2">
+                                <img src="<%= getSafeImageUrl(item.image) %>" class="img-fluid product-img" alt="<%= item.name %>">
+                            </div>
+                            <div class="col-md-4">
+                                <h6><%= item.name %></h6>
+                                <small class="text-muted"><%= item.type %></small>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="input-group">
+                                    <button
+                                      class="btn btn-outline-secondary cart-qty-btn"
+                                      type="button"
+                                      data-action="decrease"
+                                      data-item-id="<%= item.id %>"
+                                      data-current-qty="<%= item.qty %>"
+                                    >-</button>
+
+                                    <input type="text" class="form-control text-center" data-item-qty-display value="<%= item.qty %>" readonly>
+
+                                    <button
+                                      class="btn btn-outline-secondary cart-qty-btn"
+                                      type="button"
+                                      data-action="increase"
+                                      data-item-id="<%= item.id %>"
+                                      data-current-qty="<%= item.qty %>"
+                                    >+</button>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <strong data-item-total>Rp <%= Number(item.price * item.qty).toLocaleString("id-ID") %></strong>
+                            </div>
+                            <div class="col-md-1 text-end">
+                                <button class="btn btn-outline-danger cart-remove-btn" type="button" data-item-id="<%= item.id %>">
+                                    x
+                                </button>
+                            </div>
+                        </div>
+                        <hr>
+                    <% }) %>
+                </div>
+
+                <div data-cart-empty-state class="<%= hasItems ? 'd-none' : '' %>">
+                    <p class="text-muted mb-3">Keranjang kamu masih kosong.</p>
+                    <a href="/menu" class="btn btn-outline-secondary">Lihat Menu</a>
+                </div>
+
+                <div data-cart-actions class="d-flex flex-wrap gap-2 <%= hasItems ? '' : 'd-none' %>">
+                    <a href="/menu" class="btn btn-outline-secondary">Continue Shopping</a>
+                    <button type="button" class="btn btn-outline-danger" data-clear-cart-btn>
+                        <i class="bi bi-trash"></i>
+                        Clear Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="summary-card">
+                <h5>Order Summary</h5>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <span>Subtotal</span>
+                    <span data-cart-summary-subtotal>Rp <%= Number(subtotal || 0).toLocaleString("id-ID") %></span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Tax (11%)</span>
+                    <span data-cart-summary-tax>Rp <%= Number(tax || 0).toLocaleString("id-ID") %></span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Admin Fee</span>
+                    <span data-cart-summary-admin>Rp <%= Number(adminFee || 0).toLocaleString("id-ID") %></span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <strong>Total</strong>
+                    <strong data-cart-summary-total>Rp <%= Number(total || 0).toLocaleString("id-ID") %></strong>
+                </div>
+
+                <a href="/checkout" data-cart-checkout-link class="btn btn-brown w-100 mt-3 <%= hasItems ? '' : 'disabled' %>">
+                    Proceed to Checkout
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/customer/customer-cart.js"></script>

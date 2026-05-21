@@ -1,0 +1,317 @@
+﻿<%
+const incomingOrders = Array.isArray(orders) ? orders : [];
+const pageWidgets = widgets || {
+  metrics: {
+    activeOrders: 0,
+    paidOrders: 0,
+    processingOrders: 0,
+    readyOrders: 0,
+    completedToday: 0,
+  },
+  paymentStats: {
+    pendingCashPayment: 0,
+    qrisManualWaiting: 0,
+  },
+  lowStockItems: [],
+  todaySummary: {
+    totalOrders: 0,
+    totalRevenue: 0,
+    avgPrepTimeMinutes: 18,
+  },
+};
+
+const metricData = pageWidgets.metrics || {};
+const paymentStatsData = pageWidgets.paymentStats || {};
+const lowStockData = Array.isArray(pageWidgets.lowStockItems) ? pageWidgets.lowStockItems : [];
+const todaySummaryData = pageWidgets.todaySummary || {};
+
+const statusBadgeClass = (status) => {
+  const normalized = String(status || "").toLowerCase();
+
+  if (normalized === "pending") return "is-pending";
+  if (normalized === "paid") return "is-paid";
+  if (normalized === "processing") return "is-processing";
+  if (normalized === "ready") return "is-ready";
+  if (normalized === "completed") return "is-completed";
+  if (normalized === "cancelled") return "is-cancelled";
+  return "is-neutral";
+};
+
+const paymentMethodLabel = (method) => {
+  const normalized = String(method || "").toLowerCase();
+  if (normalized === "qris_manual") return "QRIS Manual";
+  if (normalized === "midtrans") return "Midtrans";
+  if (normalized === "cash") return "Cash";
+  return "-";
+};
+
+const formatRelativeTime = (value) => {
+  if (!value) return "-";
+
+  const date = new Date(value);
+  const diffMs = Date.now() - date.getTime();
+  const diffMinutes = Math.max(0, Math.floor(diffMs / 60000));
+
+  if (diffMinutes < 1) return "Baru saja";
+  if (diffMinutes < 60) return `${diffMinutes} menit lalu`;
+
+  const diffHours = Math.floor(diffMinutes / 60);
+  if (diffHours < 24) return `${diffHours} jam lalu`;
+
+  const diffDays = Math.floor(diffHours / 24);
+  return `${diffDays} hari lalu`;
+};
+
+const canProcess = (status) => String(status || "").toLowerCase() === "paid";
+const canReady = (status) => String(status || "").toLowerCase() === "processing";
+
+const statuses = ["all", "pending", "paid", "processing", "ready", "completed"];
+const statusLabel = {
+  all: "All",
+  pending: "Pending",
+  paid: "Paid",
+  processing: "Processing",
+  ready: "Ready",
+  completed: "Completed",
+};
+%>
+
+<div class="staff-orders-page" data-staff-orders-page data-current-status="<%= currentStatus || 'all' %>">
+  <section class="staff-orders-hero">
+    <div>
+      <p class="staff-orders-kicker">Operational Queue</p>
+      <h2 class="staff-orders-title">Incoming Orders</h2>
+      <p class="staff-orders-subtitle">Kelola pesanan masuk dan update status secara realtime.</p>
+    </div>
+    <div class="staff-orders-hero-meta">
+      <div class="staff-clock-block">
+        <span class="staff-clock-label">Realtime Clock</span>
+        <strong data-realtime-clock>-</strong>
+      </div>
+      <div class="staff-last-updated-block">
+        <span class="staff-clock-label">Last Updated</span>
+        <strong data-orders-last-updated><%= generatedAt ? new Date(generatedAt).toLocaleTimeString("id-ID") : "-" %></strong>
+      </div>
+      <span class="staff-ops-icon" aria-hidden="true">
+        <i class="bi bi-broadcast"></i>
+      </span>
+    </div>
+  </section>
+
+  <section class="staff-orders-metrics" data-orders-metrics>
+    <article class="staff-orders-metric-card">
+      <div class="staff-metric-icon"><i class="bi bi-lightning-charge"></i></div>
+      <p class="staff-metric-label">Active Orders</p>
+      <p class="staff-metric-value" data-metric-active-orders><%= Number(metricData.activeOrders || 0).toLocaleString("id-ID") %></p>
+      <p class="staff-metric-hint">Order aktif di antrean.</p>
+    </article>
+
+    <article class="staff-orders-metric-card is-paid">
+      <div class="staff-metric-icon"><i class="bi bi-wallet2"></i></div>
+      <p class="staff-metric-label">Paid Orders</p>
+      <p class="staff-metric-value" data-metric-paid-orders><%= Number(metricData.paidOrders || 0).toLocaleString("id-ID") %></p>
+      <p class="staff-metric-hint">Siap diproses kitchen.</p>
+    </article>
+
+    <article class="staff-orders-metric-card is-processing">
+      <div class="staff-metric-icon"><i class="bi bi-arrow-repeat"></i></div>
+      <p class="staff-metric-label">Processing</p>
+      <p class="staff-metric-value" data-metric-processing-orders><%= Number(metricData.processingOrders || 0).toLocaleString("id-ID") %></p>
+      <p class="staff-metric-hint">Sedang dikerjakan tim.</p>
+    </article>
+
+    <article class="staff-orders-metric-card is-ready">
+      <div class="staff-metric-icon"><i class="bi bi-bag-check"></i></div>
+      <p class="staff-metric-label">Ready Pickup</p>
+      <p class="staff-metric-value" data-metric-ready-orders><%= Number(metricData.readyOrders || 0).toLocaleString("id-ID") %></p>
+      <p class="staff-metric-hint">Siap diambil customer.</p>
+    </article>
+
+    <article class="staff-orders-metric-card is-completed">
+      <div class="staff-metric-icon"><i class="bi bi-check2-circle"></i></div>
+      <p class="staff-metric-label">Completed Today</p>
+      <p class="staff-metric-value" data-metric-completed-today><%= Number(metricData.completedToday || 0).toLocaleString("id-ID") %></p>
+      <p class="staff-metric-hint">Selesai di hari ini.</p>
+    </article>
+  </section>
+
+  <section class="staff-orders-layout">
+    <div class="staff-orders-main-column">
+      <article class="staff-orders-table-card">
+        <div class="staff-orders-filter-bar">
+          <div class="staff-filter-tabs" data-filter-tabs>
+            <% statuses.forEach((status) => { %>
+              <a
+                href="/staff/orders?status=<%= status %>"
+                data-status-filter="<%= status %>"
+                class="staff-filter-pill <%= currentStatus === status ? 'active' : '' %>"
+              >
+                <%= statusLabel[status] || status %>
+              </a>
+            <% }) %>
+          </div>
+
+          <div class="staff-filter-tools">
+            <div class="staff-search-wrap">
+              <i class="bi bi-search"></i>
+              <input
+                type="search"
+                placeholder="Cari invoice/customer"
+                data-order-search
+                autocomplete="off"
+              >
+            </div>
+            <button type="button" class="staff-filter-btn" data-refresh-trigger>
+              <i class="bi bi-arrow-clockwise"></i>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive staff-orders-table-wrap" data-orders-table-wrap>
+          <div class="staff-table-scroll">
+            <table class="table mb-0 staff-orders-table">
+              <thead>
+                <tr>
+                  <th>Invoice</th>
+                  <th>Customer</th>
+                  <th>Payment</th>
+                  <th>Order Type</th>
+                  <th>Status</th>
+                  <th>Total</th>
+                  <th>Time</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody data-orders-table-body>
+                <% if (incomingOrders.length === 0) { %>
+                  <tr data-empty-row>
+                    <td colspan="8" class="text-center py-4 text-muted">Belum ada order masuk.</td>
+                  </tr>
+                <% } %>
+
+                <% incomingOrders.forEach((order) => { %>
+                  <tr class="staff-order-row" data-order-row data-order-id="<%= order.id %>">
+                    <td>
+                      <p class="staff-row-primary mb-0"><%= order.invoiceCode %></p>
+                    </td>
+                    <td>
+                      <p class="staff-row-primary mb-0"><%= order.customerName || "Guest" %></p>
+                    </td>
+                    <td>
+                      <span class="staff-payment-chip"><%= paymentMethodLabel(order.paymentMethod) %></span>
+                    </td>
+                    <td class="text-capitalize"><%= order.orderType %></td>
+                    <td>
+                      <span class="staff-status-badge <%= statusBadgeClass(order.status) %>"><%= order.status %></span>
+                    </td>
+                    <td>Rp <%= Number(order.totalPrice || 0).toLocaleString("id-ID") %></td>
+                    <td>
+                      <span data-order-created-at="<%= order.createdAt %>"><%= formatRelativeTime(order.createdAt) %></span>
+                    </td>
+                    <td>
+                      <div class="staff-table-actions">
+                        <a href="/staff/orders/<%= order.id %>" class="staff-action-chip is-detail">Detail</a>
+
+                        <% if (canProcess(order.status)) { %>
+                          <form method="POST" action="/staff/orders/<%= order.id %>/status" class="m-0">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <input type="hidden" name="status" value="processing">
+                            <button type="submit" class="staff-action-chip is-process">Process</button>
+                          </form>
+                        <% } else { %>
+                          <button type="button" class="staff-action-chip is-process is-disabled" disabled>Process</button>
+                        <% } %>
+
+                        <% if (canReady(order.status)) { %>
+                          <form method="POST" action="/staff/orders/<%= order.id %>/status" class="m-0">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <input type="hidden" name="status" value="ready">
+                            <button type="submit" class="staff-action-chip is-ready">Ready</button>
+                          </form>
+                        <% } else { %>
+                          <button type="button" class="staff-action-chip is-ready is-disabled" disabled>Ready</button>
+                        <% } %>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <aside class="staff-orders-side-column">
+      <article class="staff-side-widget">
+        <h3>Ringkasan Hari Ini</h3>
+        <div class="staff-widget-list">
+          <div class="staff-widget-item">
+            <span>Total Orders</span>
+            <strong data-widget-total-orders><%= Number(todaySummaryData.totalOrders || 0).toLocaleString("id-ID") %></strong>
+          </div>
+          <div class="staff-widget-item">
+            <span>Total Revenue</span>
+            <strong data-widget-total-revenue>Rp <%= Number(todaySummaryData.totalRevenue || 0).toLocaleString("id-ID") %></strong>
+          </div>
+          <div class="staff-widget-item">
+            <span>Avg Prep Time</span>
+            <strong data-widget-avg-prep><%= Number(todaySummaryData.avgPrepTimeMinutes || 18).toLocaleString("id-ID") %> min</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="staff-side-widget">
+        <h3>Pending Payment</h3>
+        <div class="staff-widget-list">
+          <div class="staff-widget-item">
+            <span>Cash Waiting</span>
+            <strong data-widget-cash-waiting><%= Number(paymentStatsData.pendingCashPayment || 0).toLocaleString("id-ID") %></strong>
+          </div>
+          <div class="staff-widget-item">
+            <span>QRIS Manual Waiting</span>
+            <strong data-widget-qris-waiting><%= Number(paymentStatsData.qrisManualWaiting || 0).toLocaleString("id-ID") %></strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="staff-side-widget">
+        <h3>Low Stock Alert</h3>
+        <div class="staff-low-stock-list" data-low-stock-list>
+          <% if (lowStockData.length === 0) { %>
+            <p class="staff-widget-empty">Stok aman, belum ada item kritis.</p>
+          <% } %>
+
+          <% lowStockData.forEach((item) => { %>
+            <div class="staff-low-stock-item">
+              <div>
+                <p class="staff-low-stock-name"><%= item.name %></p>
+                <p class="staff-low-stock-hint">Segera restock</p>
+              </div>
+              <span class="staff-low-stock-badge"><%= Number(item.stock || 0).toLocaleString("id-ID") %></span>
+            </div>
+          <% }) %>
+        </div>
+      </article>
+
+      <article class="staff-side-widget staff-quick-actions">
+        <h3>Quick Actions</h3>
+        <div class="staff-quick-action-list">
+          <button type="button" class="staff-quick-action-btn" data-refresh-trigger>
+            <i class="bi bi-arrow-clockwise"></i>
+            <span>Refresh Orders</span>
+          </button>
+          <a href="/staff/stock" class="staff-quick-action-btn">
+            <i class="bi bi-box-seam"></i>
+            <span>Open Inventory</span>
+          </a>
+          <a href="/staff/dashboard" class="staff-quick-action-btn">
+            <i class="bi bi-speedometer2"></i>
+            <span>Open Dashboard</span>
+          </a>
+        </div>
+      </article>
+    </aside>
+  </section>
+</div>

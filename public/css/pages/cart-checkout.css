@@ -1,0 +1,34 @@
+/* customer cart + checkout pages */
+.cart-checkout-shell .cart-card,
+.cart-checkout-shell .summary-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.cart-checkout-shell .btn-brown {
+    background: #8b4513;
+    color: #fff;
+}
+
+.cart-checkout-shell .btn-brown:hover {
+    background: #6f3610;
+    color: #fff;
+}
+
+.cart-checkout-shell .product-img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.checkout-shell .card {
+    border-radius: 12px;
+}
+
+.checkout-shell .border.rounded.p-3 {
+    border-color: #e4d9ca !important;
+    background: #fff;
+}

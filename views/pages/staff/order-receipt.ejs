@@ -1,0 +1,121 @@
+<%
+const latestOrderPayment = order.payment || null;
+const latestPayment =
+  latestOrderPayment ||
+  (Array.isArray(order.payments) && order.payments.length > 0
+    ? order.payments[0]
+    : null);
+const paymentMethodRaw = latestPayment?.method || "-";
+const paymentMethod = paymentMethodRaw === "qris" ? "qris_manual" : paymentMethodRaw;
+
+const paymentMethodLabel = (method) => {
+  const normalized = String(method || "").toLowerCase();
+
+  if (normalized === "qris_manual") return "QRIS Manual";
+  if (normalized === "midtrans") return "Midtrans";
+  if (normalized === "cash") return "Cash";
+  return "-";
+};
+
+const formatCurrency = (value) => `Rp ${Number(value || 0).toLocaleString("id-ID")}`;
+const formatDateTime = (value) => {
+  if (!value) return "-";
+
+  return new Date(value).toLocaleString("id-ID", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+%>
+
+<div class="order-receipt-page">
+  <div class="receipt-toolbar no-print">
+    <button type="button" class="btn btn-dark btn-sm" data-print-receipt>
+      Print
+    </button>
+    <a href="/staff/orders/<%= order.id %>" class="btn btn-outline-secondary btn-sm">
+      Back to Order Detail
+    </a>
+  </div>
+
+  <section class="receipt-copy customer-copy">
+    <header class="receipt-header">
+      <h1>Kopine Coffee House</h1>
+      <p class="copy-label">Customer Copy</p>
+    </header>
+
+    <div class="receipt-meta">
+      <p><span>Invoice</span><strong><%= order.invoiceCode %></strong></p>
+      <p><span>Tanggal</span><strong><%= formatDateTime(order.createdAt) %></strong></p>
+      <p><span>Customer</span><strong><%= order.user?.name || "Guest" %></strong></p>
+      <p><span>Order Type</span><strong><%= order.orderType %></strong></p>
+      <p><span>Payment Method</span><strong><%= paymentMethodLabel(paymentMethod) %></strong></p>
+      <p><span>Payment Status</span><strong><%= order.paymentStatus %></strong></p>
+    </div>
+
+    <table class="receipt-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Qty</th>
+          <th>Harga</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% (order.items || []).forEach((item) => { %>
+          <tr>
+            <td><%= item.productName %></td>
+            <td><%= item.quantity %></td>
+            <td><%= formatCurrency(item.price) %></td>
+            <td><%= formatCurrency(Number(item.price || 0) * Number(item.quantity || 0)) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <div class="receipt-total">
+      <span>Total</span>
+      <strong><%= formatCurrency(order.totalPrice) %></strong>
+    </div>
+
+    <footer class="receipt-footer">
+      Terima kasih
+    </footer>
+  </section>
+
+  <section class="receipt-copy kitchen-copy">
+    <header class="receipt-header">
+      <h2>KITCHEN COPY</h2>
+    </header>
+
+    <div class="receipt-meta">
+      <p><span>Invoice</span><strong><%= order.invoiceCode %></strong></p>
+      <p><span>Tanggal</span><strong><%= formatDateTime(order.createdAt) %></strong></p>
+      <p><span>Customer</span><strong><%= order.user?.name || "Guest" %></strong></p>
+      <p><span>Order Type</span><strong><%= order.orderType %></strong></p>
+      <p><span>Notes</span><strong><%= order.notes || "-" %></strong></p>
+      <p><span>Status</span><strong><%= order.status %></strong></p>
+    </div>
+
+    <table class="receipt-table kitchen-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Qty</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% (order.items || []).forEach((item) => { %>
+          <tr>
+            <td><%= item.productName %></td>
+            <td><%= item.quantity %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+</div>

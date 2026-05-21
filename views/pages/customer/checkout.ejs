@@ -1,0 +1,114 @@
+<div class="container py-4 cart-checkout-shell checkout-shell">
+  <input type="hidden" id="csrfToken" value="<%= csrfToken %>">
+
+  <a href="/cart" class="text-decoration-none mb-3 d-inline-block">&larr; Kembali</a>
+  <h2>Checkout</h2>
+  <p class="text-muted">Periksa pesanan dan lengkapi pembayaran</p>
+
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+      <div class="d-flex justify-content-between mb-3">
+        <h5>Ringkasan Pesanan</h5>
+        <span class="badge bg-light text-dark"><%= cart.length %> item</span>
+      </div>
+
+      <% if (cart.length === 0) { %>
+        <p class="text-muted mb-0">Keranjang masih kosong.</p>
+      <% } %>
+
+      <% cart.forEach((item) => { %>
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div>
+            <strong><%= item.name %></strong><br>
+            <small class="text-muted">Qty: <%= item.qty %></small>
+          </div>
+          <div class="text-end">
+            <strong>Rp <%= Number(item.price * item.qty).toLocaleString('id-ID') %></strong><br>
+            <small class="text-muted">Rp <%= Number(item.price).toLocaleString('id-ID') %> / item</small>
+          </div>
+        </div>
+        <hr>
+      <% }) %>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+      <h5>Opsi Layanan</h5>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="border rounded p-3 w-100">
+            <input type="radio" name="orderType" value="dine-in" checked>
+            <strong>Dine-in</strong><br>
+            <small class="text-muted">Makan di tempat</small>
+          </label>
+        </div>
+
+        <div class="col-md-6">
+          <label class="border rounded p-3 w-100">
+            <input type="radio" name="orderType" value="takeaway">
+            <strong>Takeaway</strong><br>
+            <small class="text-muted">Dibawa pulang</small>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+      <h5>Metode Pembayaran</h5>
+  
+      <label class="border rounded p-3 w-100 mb-2">
+        <input type="radio" name="paymentMethod" value="cash" checked>
+        <strong>Cash</strong><br>
+        <small class="text-muted">Bayar di kasir</small>
+      </label>
+  
+      <label class="border rounded p-3 w-100 mb-2">
+        <input type="radio" name="paymentMethod" value="qris_manual">
+        <strong>QRIS Manual Toko</strong><br>
+        <small class="text-muted">Scan QRIS toko, verifikasi manual oleh staff</small>
+      </label>
+  
+      <label class="border rounded p-3 w-100">
+        <input type="radio" name="paymentMethod" value="midtrans">
+        <strong>Online Payment / Midtrans</strong><br>
+        <small class="text-muted">Pembayaran online via payment gateway</small>
+      </label>
+
+      <div class="border rounded p-3 mt-3 d-none" data-qris-manual-box>
+        <p class="mb-2 fw-semibold">Scan QRIS toko berikut.</p>
+        <p class="text-muted mb-3">Setelah membayar, tunjukkan bukti pembayaran ke staff.</p>
+        <img
+          src="/images/payment/qris-toko.png"
+          alt="QRIS Toko"
+          class="img-fluid rounded border"
+          style="max-width: 320px;"
+        >
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+      <h5>Rincian Pembayaran</h5>
+      <div class="d-flex justify-content-between"><span>Subtotal</span><span>Rp <%= Number(subtotal).toLocaleString('id-ID') %></span></div>
+      <div class="d-flex justify-content-between"><span>Pajak (11%)</span><span>Rp <%= Number(tax).toLocaleString('id-ID') %></span></div>
+      <div class="d-flex justify-content-between"><span>Admin Fee</span><span>Rp <%= Number(adminFee).toLocaleString('id-ID') %></span></div>
+      <hr>
+      <div class="d-flex justify-content-between"><strong>Total</strong><strong>Rp <%= Number(total).toLocaleString('id-ID') %></strong></div>
+    </div>
+  </div>
+
+  <button 
+    id="checkoutBtn" 
+    class="btn btn-dark w-100 py-3" 
+    type="button" 
+    <%=cart.length===0 ? 'disabled' : '' %>
+  >
+    <i class="bi bi-lock"></i> Bayar Sekarang
+  </button>
+</div>
+
+<script src="/js/customer/checkout.js"></script>

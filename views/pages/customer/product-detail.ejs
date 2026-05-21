@@ -1,0 +1,147 @@
+<%
+const p = typeof product !== "undefined" && product
+  ? product
+  : {
+      id: null,
+      name: "Product",
+      description: "Detail produk belum tersedia.",
+      price: 0,
+      stock: 0,
+      imageUrl: "/images/placeholder.jpg",
+    };
+
+const safeStock = Math.max(0, Number.parseInt(p.stock || 0, 10) || 0);
+const categoryName = p.category?.name || "Coffee Product";
+const displayImage = getSafeImageUrl(p.imageUrl || p.image || "/images/placeholder.jpg");
+const thumbImages = [displayImage, displayImage, displayImage];
+const notesRasa = p.notes || "Floral, Citrus, Black Tea, Honey";
+%>
+
+<section class="product-detail-page-shell container py-4 py-lg-5">
+  <nav class="product-detail-page-breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">></span>
+    <a href="/menu">Shop</a>
+    <span aria-hidden="true">></span>
+    <span><%= categoryName %></span>
+    <span aria-hidden="true">></span>
+    <span aria-current="page"><%= p.name %></span>
+  </nav>
+
+  <div class="product-detail-page-grid">
+    <div class="product-detail-page-gallery">
+      <div class="product-detail-page-main-image-card">
+        <img src="<%= displayImage %>" class="product-detail-page-main-image" alt="<%= p.name %>">
+
+        <button type="button" class="product-detail-page-gallery-nav is-prev" aria-label="Gambar sebelumnya" disabled>
+          <i class="bi bi-chevron-left"></i>
+        </button>
+
+        <button type="button" class="product-detail-page-gallery-nav is-next" aria-label="Gambar berikutnya" disabled>
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+
+      <div class="product-detail-page-thumb-row">
+        <% thumbImages.forEach((thumb, idx) => { %>
+          <button type="button" class="product-detail-page-thumb <%= idx === 0 ? 'is-active' : '' %>" aria-label="Pilih gambar produk <%= idx + 1 %>" <%= idx > 0 ? "disabled" : "" %>>
+            <img src="<%= thumb %>" alt="<%= p.name %> thumbnail <%= idx + 1 %>">
+          </button>
+        <% }) %>
+      </div>
+    </div>
+
+    <div class="product-detail-page-info">
+      <span class="product-detail-page-badge"><%= categoryName %></span>
+      <h1 class="product-detail-page-title"><%= p.name %></h1>
+      <p class="product-detail-page-description"><%= p.description || "Kopi single origin dengan cita rasa khas dan seimbang." %></p>
+
+      <hr class="product-detail-page-divider">
+
+      <div class="product-detail-page-notes-card">
+        <div class="product-detail-page-notes-icon">
+          <i class="bi bi-award"></i>
+        </div>
+        <div>
+          <p class="product-detail-page-notes-label">Notes Rasa</p>
+          <p class="product-detail-page-notes-value"><%= notesRasa %></p>
+        </div>
+      </div>
+
+      <div class="product-detail-page-price-stock">
+        <div>
+          <p class="product-detail-page-price">Rp <%= Number(p.price || 0).toLocaleString("id-ID") %></p>
+          <p class="product-detail-page-weight">/ 250g</p>
+        </div>
+        <div class="product-detail-page-stock <%= safeStock > 0 ? 'is-in-stock' : 'is-out-of-stock' %>">
+          <p class="product-detail-page-stock-state">
+            <i class="bi <%= safeStock > 0 ? 'bi-check-circle' : 'bi-x-circle' %>"></i>
+            <span><%= safeStock > 0 ? "Stok tersedia" : "Stok habis" %></span>
+          </p>
+          <p class="product-detail-page-stock-count">Tersisa <%= safeStock %> item</p>
+        </div>
+      </div>
+
+      <div class="product-detail-page-purchase-box" data-product-id="<%= p.id || '' %>" data-stock="<%= safeStock %>">
+        <label class="product-detail-page-qty-label" for="product-detail-qty">Quantity</label>
+        <div class="product-detail-page-purchase-actions">
+          <div class="product-detail-page-stepper" role="group" aria-label="Kontrol kuantitas">
+            <button type="button" class="product-detail-page-stepper-btn" data-action="decrease" aria-label="Kurangi quantity">
+              <i class="bi bi-dash"></i>
+            </button>
+            <input id="product-detail-qty" class="product-detail-page-qty-input" type="text" value="<%= safeStock > 0 ? 1 : 0 %>" readonly aria-live="polite">
+            <button type="button" class="product-detail-page-stepper-btn" data-action="increase" aria-label="Tambah quantity">
+              <i class="bi bi-plus"></i>
+            </button>
+          </div>
+
+          <button type="button" class="product-detail-page-add-cart-btn" <%= safeStock < 1 ? "disabled" : "" %>>
+            <i class="bi bi-cart3"></i>
+            <span>Add to Cart</span>
+          </button>
+        </div>
+        <p class="product-detail-page-feedback" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="product-detail-page-nav-actions">
+        <a href="/menu" class="product-detail-page-back-link">
+          <i class="bi bi-arrow-left"></i>
+          <span>Kembali ke Menu</span>
+        </a>
+      </div>
+
+      <hr class="product-detail-page-divider">
+
+      <div class="product-detail-page-benefits">
+        <article class="product-detail-page-benefit">
+          <i class="bi bi-shield-check"></i>
+          <div>
+            <h2>100% Biji Kopi Asli</h2>
+            <p>Kualitas premium pilihan dari petani lokal.</p>
+          </div>
+        </article>
+        <article class="product-detail-page-benefit">
+          <i class="bi bi-cup-hot"></i>
+          <div>
+            <h2>Roasted Fresh</h2>
+            <p>Dipanggang segar untuk rasa terbaik.</p>
+          </div>
+        </article>
+        <article class="product-detail-page-benefit">
+          <i class="bi bi-truck"></i>
+          <div>
+            <h2>Pengiriman Cepat</h2>
+            <p>Dikemas aman dan dikirim cepat.</p>
+          </div>
+        </article>
+      </div>
+
+      <aside class="product-detail-page-footnote">
+        <i class="bi bi-flower1"></i>
+        <span>Setiap pembelian membantu petani lokal dan mendukung kopi berkualitas.</span>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script src="/js/customer/product-detail.js"></script>

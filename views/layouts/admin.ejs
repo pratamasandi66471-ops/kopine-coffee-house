@@ -1,0 +1,38 @@
+<div class="admin-shell dashboard-layout" data-sidebar-key="admin-sidebar-state">
+  <%- include("../partials/sidebar-admin") %>
+
+    <button type="button" class="sidebar-overlay" aria-label="Tutup sidebar"></button>
+
+    <div class="admin-main dashboard-main">
+      <header class="admin-topbar">
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="sidebar-toggle-btn" aria-label="Toggle sidebar" aria-expanded="true">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <div>
+          <p class="panel-kicker">Admin Panel</p>
+          <h1>
+            <%= title %>
+          </h1>
+          </div>
+        </div>
+
+        <div class="panel-user">
+          <span class="panel-user-avatar">
+            <i class="bi bi-person-fill"></i>
+          </span>
+          <span>
+            <%= currentUser?.name || "Admin" %>
+          </span>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <%- include("../partials/alerts") %>
+          <%- body %>
+      </main>
+    </div>
+</div>
+
+<script src="/js/shared/sidebar-toggle.js"></script>

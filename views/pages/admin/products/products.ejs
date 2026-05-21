@@ -1,0 +1,49 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Product Management</h2>
+    <a href="/admin/products/create" class="btn btn-dark">+ Tambah Produk</a>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-body table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Nama</th>
+            <th>Kategori</th>
+            <th>Harga</th>
+            <th>Stok</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (products.length === 0) { %>
+            <tr><td colspan="7" class="text-center text-muted py-4">Belum ada produk.</td></tr>
+          <% } %>
+
+          <% products.forEach((p) => { %>
+            <tr>
+              <td><img src="<%= getSafeImageUrl(p.imageUrl) %>" alt="<%= p.name %>" style="width:60px;height:60px;object-fit:cover;border-radius:8px;"></td>
+              <td><%= p.name %></td>
+              <td><%= p.category?.name || '-' %></td>
+              <td>Rp <%= Number(p.price).toLocaleString('id-ID') %></td>
+              <td><%= p.stock %></td>
+              <td><span class="badge <%= p.isActive ? 'bg-success' : 'bg-secondary' %>"><%= p.isActive ? 'Active' : 'Inactive' %></span></td>
+              <td class="d-flex gap-2">
+                <a href="/admin/products/edit/<%= p.id %>" class="btn btn-sm btn-outline-dark">Edit</a>
+
+                <form action="/admin/products/delete/<%= p.id %>" method="POST" onsubmit="return confirm('Yakin nonaktifkan produk ini?')">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button class="btn btn-sm btn-danger" type="submit">Deactivate</button>
+                </form>
+
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

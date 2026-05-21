@@ -1,0 +1,69 @@
+<aside class="admin-sidebar dashboard-sidebar p-3">
+  <div class="brand mb-4 d-flex align-items-start justify-content-between gap-2">
+    <div>
+      <div class="fw-semibold">Kopine Admin</div>
+      <small class="text-muted">Dashboard</small>
+    </div>
+    <button type="button" class="sidebar-close-btn" aria-label="Tutup sidebar">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <nav class="d-flex flex-column gap-1">
+    <div class="sidebar-section-title">Overview</div>
+
+    <a href="/admin/dashboard" class="sidebar-item <%= activePage === 'dashboard' ? 'active' : '' %>">
+      <i class="bi bi-grid-1x2"></i>
+      <span>Dashboard</span>
+    </a>
+
+    <div class="sidebar-section-title mt-3">Management</div>
+
+    <a href="/admin/products" class="sidebar-item <%= activePage === 'products' ? 'active' : '' %>">
+      <i class="bi bi-cup-hot"></i>
+      <span>Products</span>
+    </a>
+
+    <a href="/admin/categories" class="sidebar-item <%= activePage === 'categories' ? 'active' : '' %>">
+      <i class="bi bi-tags"></i>
+      <span>Categories</span>
+    </a>
+
+    <a href="/admin/orders" class="sidebar-item <%= activePage === 'orders' ? 'active' : '' %>">
+      <i class="bi bi-receipt"></i>
+      <span>Orders</span>
+    </a>
+
+    <a href="/admin/users" class="sidebar-item <%= activePage === 'users' ? 'active' : '' %>">
+      <i class="bi bi-people"></i>
+      <span>Users</span>
+    </a>
+
+    <div class="sidebar-section-title mt-3">Insights</div>
+
+    <a href="/admin/reports" class="sidebar-item <%= activePage === 'reports' ? 'active' : '' %>">
+      <i class="bi bi-graph-up"></i>
+      <span>Reports</span>
+    </a>
+
+    <a href="/admin/settings" class="sidebar-item <%= activePage === 'settings' ? 'active' : '' %>">
+      <i class="bi bi-gear"></i>
+      <span>Settings</span>
+    </a>
+  </nav>
+
+  <div class="pt-3 border-top">
+    <div class="d-flex align-items-center mb-3 px-2">
+      <div class="avatar-circle me-2"><%= currentUser ? currentUser.name.charAt(0).toUpperCase() : 'A' %></div>
+      <div class="small fw-semibold"><%= currentUser ? currentUser.name : 'Admin' %></div>
+    </div>
+
+    <form method="POST" action="/auth/logout" class="m-0">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="sidebar-item logout-btn w-100 border-0 bg-transparent text-start">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Logout</span>
+      </button>
+    </form>
+  </div>
+</aside>

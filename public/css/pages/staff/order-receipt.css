@@ -1,0 +1,164 @@
+.order-receipt-page {
+  color: #111;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.receipt-toolbar {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.receipt-copy {
+  width: 80mm;
+  max-width: 100%;
+  margin: 0 auto;
+  background: #fff;
+  color: #000;
+  border: 1px solid #000;
+  padding: 10px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.receipt-copy + .receipt-copy {
+  border-top: 1px dashed #000;
+}
+
+.receipt-header {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.receipt-header h1,
+.receipt-header h2 {
+  font-size: 13px;
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.copy-label {
+  margin: 2px 0 0;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
+.receipt-meta {
+  border-top: 1px dashed #000;
+  border-bottom: 1px dashed #000;
+  padding: 6px 0;
+  margin-bottom: 8px;
+}
+
+.receipt-meta p {
+  margin: 0 0 4px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.receipt-meta p:last-child {
+  margin-bottom: 0;
+}
+
+.receipt-meta span {
+  color: #000;
+}
+
+.receipt-meta strong {
+  text-align: right;
+  font-weight: 600;
+}
+
+.receipt-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 8px;
+}
+
+.receipt-table th,
+.receipt-table td {
+  padding: 3px 0;
+  vertical-align: top;
+  border-bottom: 1px dotted #000;
+}
+
+.receipt-table th {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.receipt-table th:not(:first-child),
+.receipt-table td:not(:first-child) {
+  text-align: right;
+  padding-left: 4px;
+}
+
+.kitchen-table th:first-child,
+.kitchen-table td:first-child {
+  text-align: left;
+}
+
+.receipt-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  border-top: 1px dashed #000;
+  padding-top: 6px;
+}
+
+.receipt-footer {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 11px;
+}
+
+@page {
+  size: 80mm auto;
+  margin: 4mm;
+}
+
+@media print {
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .dashboard-sidebar,
+  .staff-topbar,
+  .sidebar-overlay,
+  #toastContainer,
+  .receipt-toolbar,
+  .no-print {
+    display: none !important;
+  }
+
+  .staff-main,
+  .staff-content {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .order-receipt-page {
+    gap: 0;
+  }
+
+  .receipt-copy {
+    width: 80mm !important;
+    margin: 0 auto !important;
+    border-color: #000 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  .customer-copy {
+    page-break-after: always;
+    break-after: page;
+  }
+}

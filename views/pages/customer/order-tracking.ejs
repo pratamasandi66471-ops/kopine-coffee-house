@@ -1,0 +1,108 @@
+<% const currentOrder=order || null; const steps=["pending", "paid" , "processing" , "ready" , "completed" ]; const
+  isCancelled=currentOrder?.status==="cancelled" ; const currentIndex=currentOrder ?
+  Math.max(steps.indexOf(currentOrder.status), 0) : 0; const progressPercent=isCancelled ? 100 : (currentIndex /
+  (steps.length - 1)) * 100; const statusClasses={ pending: "bg-secondary" , paid: "bg-primary" ,
+  processing: "bg-warning text-dark" , ready: "bg-info text-dark" , completed: "bg-success" , cancelled: "bg-danger" ,
+  }; const paymentClasses={ unpaid: "bg-secondary" , paid: "bg-success" , failed: "bg-danger" , }; const
+  latestPayment=currentOrder && Array.isArray(currentOrder.payments) && currentOrder.payments.length> 0
+  ? currentOrder.payments[0]
+  : null;
+
+  const paymentMethod = latestPayment?.method || "-";
+  %>
+
+  <div class="container py-5" data-order-tracking-page data-order-id="<%= currentOrder?.id || '' %>">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <div class="text-center mb-4">
+              <h2>Tracking Pesanan</h2>
+              <p class="text-muted mb-0">Pantau status pesananmu secara real-time</p>
+            </div>
+
+            <% if (!currentOrder) { %>
+              <div class="alert alert-info">Belum ada pesanan untuk ditrack.</div>
+              <% } else { %>
+                <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
+                  <div>
+                    <small class="text-muted d-block">Invoice</small>
+                    <strong>
+                      <%= currentOrder.invoiceCode %>
+                    </strong>
+                  </div>
+
+                  <div>
+                    <small class="text-muted d-block">Order Status</small>
+                    <span class="badge <%= statusClasses[currentOrder.status] || 'bg-secondary' %>">
+                      <%= currentOrder.status %>
+                    </span>
+                  </div>
+
+                  <div>
+                    <small class="text-muted d-block">Payment</small>
+                    <span class="badge <%= paymentClasses[currentOrder.paymentStatus] || 'bg-secondary' %>">
+                      <%= currentOrder.paymentStatus %>
+                    </span>
+                  </div>
+
+                  <div>
+                    <small class="text-muted d-block">Method</small>
+                    <strong class="text-capitalize">
+                      <%= paymentMethod.replace("_", " " ) %>
+                    </strong>
+                  </div>
+                </div>
+
+                <div class="position-relative my-4">
+                  <div class="progress" style="height: 8px;">
+                    <div class="progress-bar <%= isCancelled ? 'bg-danger' : 'bg-dark' %>"
+                      style="width: <%= `${progressPercent}%` %>"
+                    ></div>
+                  </div>
+
+                  <div class="d-flex justify-content-between mt-2">
+                    <% steps.forEach((step, index)=> { %>
+                      <small class="<%= !isCancelled && index <= currentIndex ? 'fw-bold text-dark' : 'text-muted' %>">
+                        <%= step %>
+                      </small>
+                      <% }) %>
+                  </div>
+
+                  <% if (isCancelled) { %>
+                    <p class="text-danger mt-3 mb-0 text-center fw-semibold">
+                      Pesanan ini dibatalkan.
+                    </p>
+                    <% } %>
+                </div>
+
+                <div class="mt-4">
+                  <h5>Ringkasan Pesanan</h5>
+
+                  <% currentOrder.items.forEach((item)=> { %>
+                    <div class="d-flex justify-content-between border-bottom py-2">
+                      <span>
+                        <%= item.productName %> x<%= item.quantity %>
+                      </span>
+                      <span>
+                        Rp <%= Number(item.price * item.quantity).toLocaleString("id-ID") %>
+                      </span>
+                    </div>
+                    <% }) %>
+
+                      <div class="d-flex justify-content-between pt-3">
+                        <strong>Total</strong>
+                        <strong>Rp <%= Number(currentOrder.totalPrice).toLocaleString("id-ID") %></strong>
+                      </div>
+                </div>
+                <% } %>
+
+                  <div class="mt-4 d-flex gap-2 justify-content-center">
+                    <a href="/order-history" class="btn btn-dark">Order History</a>
+                    <a href="/menu" class="btn btn-outline-dark">Kembali ke Menu</a>
+                  </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>

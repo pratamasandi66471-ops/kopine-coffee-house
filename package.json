@@ -1,0 +1,37 @@
+{
+  "name": "coffe-shop2",
+  "version": "1.0.0",
+  "description": "Coffee shop ecommerce backend and views",
+  "main": "backend/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "test": "echo \"No automated tests yet\"",
+    "db:preflight": "node backend/scripts/preflight-schema-check.js"
+  },
+  "keywords": [
+    "coffee-shop",
+    "express",
+    "sequelize",
+    "ejs"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "csurf": "^1.11.0",
+    "dotenv": "^17.2.3",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "express-ejs-layouts": "^2.5.1",
+    "express-session": "^1.18.2",
+    "midtrans-client": "^1.4.2",
+    "morgan": "^1.10.0",
+    "multer": "^2.1.1",
+    "mysql2": "^3.15.2",
+    "sequelize": "^6.37.7",
+    "winston": "^3.18.3"
+  }
+}

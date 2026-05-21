@@ -1,0 +1,23 @@
+<div id="confirmModalRoot" class="confirm-modal-root" aria-hidden="true">
+  <div class="confirm-modal-backdrop" data-confirm-close="backdrop"></div>
+
+  <div
+    class="confirm-modal-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirmModalTitle"
+    aria-describedby="confirmModalMessage"
+  >
+    <button type="button" class="confirm-modal-close" data-confirm-close="button" aria-label="Tutup konfirmasi">
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+
+    <h2 id="confirmModalTitle" class="confirm-modal-title">Konfirmasi</h2>
+    <p id="confirmModalMessage" class="confirm-modal-message">Apakah Anda yakin?</p>
+
+    <div class="confirm-modal-actions">
+      <button type="button" class="btn btn-outline-secondary" data-confirm-cancel>Batal</button>
+      <button type="button" class="btn confirm-modal-confirm-btn" data-confirm-confirm>Lanjutkan</button>
+    </div>
+  </div>
+</div>

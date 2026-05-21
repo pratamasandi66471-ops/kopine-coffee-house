@@ -1,0 +1,289 @@
+/* customer home page */
+.home-page-body {
+    background:
+        radial-gradient(circle at 15% 20%, rgba(116, 78, 48, 0.07) 0 12%, transparent 13% 100%),
+        radial-gradient(circle at 85% 70%, rgba(162, 120, 72, 0.06) 0 10%, transparent 11% 100%),
+        #f3ecdf;
+}
+
+.home-page-shell {
+    color: #2e1f16;
+    width: 100%;
+    max-width: none;
+    padding-left: clamp(1rem, 3.4vw, 3rem);
+    padding-right: clamp(1rem, 3.4vw, 3rem);
+}
+
+.home-page-hero {
+    border-radius: 0 0 28px 28px;
+    overflow: hidden;
+    min-height: 540px;
+    display: flex;
+    align-items: center;
+    padding: 3rem 2rem;
+    background:
+        linear-gradient(90deg, rgba(15, 9, 5, 0.78) 0%, rgba(19, 12, 7, 0.66) 35%, rgba(31, 19, 11, 0.26) 62%, rgba(30, 18, 10, 0.12) 100%),
+        url("https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
+    position: relative;
+}
+
+.home-page-hero::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 80px;
+    z-index: 2;
+
+    background: #f3ecdf;
+
+    clip-path: polygon(0 38%, 4% 44%, 8% 40%, 12% 49%, 16% 43%,
+            20% 52%, 24% 46%, 28% 55%, 32% 44%, 36% 50%,
+            40% 42%, 44% 48%, 48% 41%, 52% 51%, 56% 45%,
+            60% 54%, 64% 47%, 68% 56%, 72% 43%, 76% 50%,
+            80% 44%, 84% 53%, 88% 46%, 92% 51%, 96% 43%,
+            100% 48%, 100% 100%, 0 100%);
+}
+
+.home-page-hero-content {
+    max-width: 500px;
+    position: relative;
+    z-index: 1;
+    color: #fff;
+}
+
+.home-page-accent-line {
+    width: 56px;
+    height: 3px;
+    border-radius: 999px;
+    background: #d4a166;
+    margin-bottom: 1.2rem;
+}
+
+.home-page-hero-title {
+    font-family: "Playfair Display", serif;
+    font-size: clamp(2.4rem, 6vw, 4.4rem);
+    line-height: 1.03;
+    margin: 0;
+}
+
+.home-page-hero-text {
+    margin: 1.15rem 0 0;
+    font-size: 1.06rem;
+    max-width: 420px;
+    color: #efe8df;
+}
+
+.home-page-hero-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 1.55rem;
+}
+
+.home-page-btn {
+    border-radius: 10px;
+    padding: 0.62rem 1rem;
+    font-weight: 600;
+    border-width: 1px;
+}
+
+.home-page-btn-primary {
+    background: #d9a15f;
+    border-color: #d9a15f;
+    color: #2d1c11;
+}
+
+.home-page-btn-primary:hover,
+.home-page-btn-primary:focus {
+    background: #c68f50;
+    border-color: #c68f50;
+    color: #21140c;
+}
+
+.home-page-btn-outline {
+    border-color: rgba(245, 225, 203, 0.72);
+    color: #fff;
+    background: rgba(26, 16, 10, 0.34);
+}
+
+.home-page-btn-outline:hover,
+.home-page-btn-outline:focus {
+    background: rgba(26, 16, 10, 0.52);
+    border-color: rgba(245, 225, 203, 0.9);
+    color: #fff;
+}
+
+.home-page-favorites {
+    margin-top: 2.2rem;
+    padding: 2rem 0.2rem 0.5rem;
+}
+
+.home-page-kicker {
+    margin: 0;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    color: #94673e;
+    font-weight: 600;
+    font-size: 0.88rem;
+}
+
+.home-page-section-title {
+    margin: 0.55rem 0 0;
+    font-family: "Playfair Display", serif;
+    font-size: clamp(2rem, 4.4vw, 3.1rem);
+    text-align: center;
+}
+
+.home-page-section-underline {
+    width: 70px;
+    height: 3px;
+    border-radius: 999px;
+    background: #6f4729;
+    margin: 0.9rem auto 1.8rem;
+}
+
+.home-page-favorite-card {
+    border: 1px solid #eadfce;
+}
+
+.home-page-favorite-image {
+    width: 100%;
+    height: 236px;
+    object-fit: cover;
+}
+
+.home-page-favorite-title {
+    margin: 0;
+    font-family: "Playfair Display", serif;
+    font-size: 1.78rem;
+}
+
+.home-page-favorite-desc {
+    margin: 0.45rem 0 0;
+    color: #665443;
+    min-height: 56px;
+}
+
+.home-page-favorite-price {
+    margin: 0.9rem 0 0;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: #3c2416;
+    font-family: "Playfair Display", serif;
+}
+
+.home-page-dots {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: center;
+    gap: 0.45rem;
+}
+
+.home-page-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    border: 1px solid #8a6542;
+    background: transparent;
+}
+
+.home-page-dot.is-active {
+    background: #3b2416;
+    border-color: #3b2416;
+}
+
+.home-page-cta-row {
+    margin-top: 1.5rem;
+}
+
+.home-page-cta-card {
+    border-radius: 18px;
+    padding: 1.65rem;
+    min-height: 210px;
+    color: #fff;
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+}
+
+.home-page-cta-card-dark {
+    background:
+        linear-gradient(135deg, rgba(29, 18, 10, 0.9), rgba(72, 46, 27, 0.84)),
+        url("https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80") center/cover no-repeat;
+}
+
+.home-page-cta-card-gold {
+    background:
+        linear-gradient(135deg, rgba(194, 133, 64, 0.93), rgba(158, 97, 42, 0.86)),
+        url("https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=900&q=80") center/cover no-repeat;
+}
+
+.home-page-cta-icon i {
+    font-size: 2rem;
+}
+
+.home-page-cta-content h3 {
+    font-family: "Playfair Display", serif;
+    font-size: 2rem;
+    margin: 0;
+}
+
+.home-page-cta-content p {
+    margin: 0.45rem 0 0.95rem;
+    color: rgba(255, 247, 236, 0.94);
+}
+
+.home-page-cta-btn {
+    background: #fff7eb;
+    color: #3f2a1d;
+    border-radius: 10px;
+    border: 0;
+    font-weight: 600;
+    padding: 0.52rem 1rem;
+}
+
+.home-page-cta-btn:hover,
+.home-page-cta-btn:focus {
+    background: #f9e7d1;
+    color: #2f1d11;
+}
+
+@media (max-width: 991.98px) {
+    .home-page-hero {
+        min-height: 480px;
+        padding: 2.4rem 1.5rem;
+    }
+
+    .home-page-favorite-image {
+        height: 220px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .home-page-shell {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .home-page-hero {
+        min-height: 420px;
+        padding: 2rem 1.2rem;
+    }
+
+    .home-page-hero::after {
+        height: 50px;
+        background-size: 58px 34px;
+    }
+
+    .home-page-favorites {
+        margin-top: 1.5rem;
+    }
+
+    .home-page-cta-card {
+        min-height: 185px;
+    }
+}

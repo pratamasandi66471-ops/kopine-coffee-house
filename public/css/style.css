@@ -1,0 +1,17 @@
+/*
+  Deprecated stylesheet entrypoint.
+  New modular CSS lives in:
+  - /css/global.css
+  - /css/components/card.css
+  - /css/pages/*.css
+*/
+
+@import url("/css/global.css");
+@import url("/css/components/card.css");
+@import url("/css/pages/home.css");
+@import url("/css/pages/menu.css");
+@import url("/css/pages/cart-checkout.css");
+@import url("/css/pages/auth.css");
+@import url("/public/css/pages/footer.css");
+
+@import url("/css/pages/admin-panel.css");

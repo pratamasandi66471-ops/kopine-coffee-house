@@ -1,0 +1,82 @@
+.kopine-footer {
+    background: #f6f1ea;
+    border-top: 1px solid rgba(120, 90, 60, 0.12);
+    padding: 4rem 0 2rem;
+    margin-top: 5rem;
+}
+
+.kopine-footer-brand {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.kopine-footer-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: #2f1e17;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.kopine-footer-title {
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: #2f1e17;
+}
+
+.kopine-footer-description {
+    color: #7b6a58;
+    line-height: 1.7;
+    max-width: 320px;
+}
+
+.kopine-footer-links li+li {
+    margin-top: 0.75rem;
+}
+
+.kopine-footer-links a {
+    color: #6f5c4b;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.kopine-footer-links a:hover {
+    color: #2f1e17;
+}
+
+.kopine-footer-socials {
+    display: flex;
+    gap: 1rem;
+}
+
+.kopine-footer-socials a {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #fff;
+    color: #2f1e17;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: 0.25s ease;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.kopine-footer-socials a:hover {
+    transform: translateY(-2px);
+}
+
+.kopine-footer-bottom {
+    border-top: 1px solid rgba(120, 90, 60, 0.12);
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    text-align: center;
+    color: #8c7b6a;
+    font-size: 0.9rem;
+}

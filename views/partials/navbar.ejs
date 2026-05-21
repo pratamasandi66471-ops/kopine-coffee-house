@@ -1,0 +1,155 @@
+<% 
+const currentUrlPath=typeof currentPath==="string" ? currentPath : "/" ; 
+const parsedCartCount = typeof cartCount !== "undefined" ? Number(cartCount) : 0;
+const safeCartCount = Number.isFinite(parsedCartCount) && parsedCartCount > 0 ? Math.trunc(parsedCartCount) : 0;
+const badgeVisibilityClass = safeCartCount > 0 ? "" : "is-empty";
+
+const navItems=[ 
+    { href: "/" , label: "Home" , icon: "bi-house-door" }, 
+    { href: "/menu" , label: "Menu" , icon: "bi-cup-hot" }, 
+    { href: "/cart" , label: "Cart" , icon: "bi-cart3" , showBadge: true }, 
+    { href: "/order-history" , label: "Order History" , icon: "bi-receipt" } 
+]; 
+    const isNavActive=function (href) 
+    { if (href==="/" ) 
+    { return currentUrlPath==="/" ; } 
+    return currentUrlPath.startsWith(href); };
+ %>
+
+    <nav class="customer-navbar sticky-top">
+        <div class="customer-navbar-desktop d-none d-lg-block">
+            <div class="container">
+                <div class="customer-navbar-desktop-panel">
+                    <a class="customer-navbar-brand" href="/">
+                        <span class="customer-navbar-brand-icon">
+                            <i class="bi bi-cup-hot-fill"></i>
+                        </span>
+                        <span class="customer-navbar-brand-text">Kopine</span>
+                    </a>
+
+                    <ul class="customer-navbar-links">
+                        <% navItems.forEach(function (item) { %>
+                            <li>
+                                <a href="<%= item.href %>"
+                                    class="customer-navbar-link <%= isNavActive(item.href) ? 'is-active' : '' %>">
+                                    <i class="bi <%= item.icon %>"></i>
+                                    <span>
+                                        <%= item.label %>
+                                    </span>
+
+                                    <% if (item.showBadge) { %>
+                                        <span
+                                          class="customer-navbar-badge cart-badge <%= badgeVisibilityClass %>"
+                                          data-cart-badge
+                                          aria-hidden="<%= safeCartCount > 0 ? 'false' : 'true' %>"
+                                        >
+                                            <%= safeCartCount %>
+                                        </span>
+                                    <% } %>
+                                </a>
+                            </li>
+                            <% }); %>
+                    </ul>
+
+                    <div class="customer-navbar-actions">
+                        <% if (typeof currentUser !=="undefined" && currentUser) { %>
+                            <span class="customer-navbar-user">Hi, <%= currentUser.name %></span>
+
+                            <form method="POST" action="/auth/logout" class="m-0">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <button class="customer-navbar-logout-btn" type="submit">Logout</button>
+                            </form>
+                            <% } else { %>
+                                <a href="/login" class="customer-navbar-login-btn">Login</a>
+                                <a href="/register" class="customer-navbar-logout-btn">Register</a>
+                                <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="customer-navbar-mobile d-lg-none">
+            <div class="container">
+                <div class="customer-navbar-mobile-bar">
+                    <a class="customer-navbar-brand customer-navbar-brand-mobile" href="/">
+                        <span class="customer-navbar-brand-icon">
+                            <i class="bi bi-cup-hot-fill"></i>
+                        </span>
+                        <span class="customer-navbar-brand-text">Kopine</span>
+                    </a>
+
+                    <div class="customer-navbar-mobile-actions">
+                        <a href="/cart" class="customer-navbar-mobile-cart" aria-label="Cart">
+                            <i class="bi bi-cart3"></i>
+
+                            <span
+                              class="customer-navbar-badge cart-badge <%= badgeVisibilityClass %>"
+                              data-cart-badge
+                              aria-hidden="<%= safeCartCount > 0 ? 'false' : 'true' %>"
+                            >
+                                <%= safeCartCount %>
+                            </span>
+                        </a>
+
+                        <button class="customer-navbar-mobile-toggle" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#customerMobileNav" aria-expanded="false" aria-controls="customerMobileNav"
+                            aria-label="Toggle navigation">
+                            <i class="bi bi-list"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="collapse customer-navbar-mobile-collapse" id="customerMobileNav">
+                    <div class="customer-navbar-mobile-panel">
+                        <ul class="customer-navbar-mobile-links">
+                            <% navItems.forEach(function (item) { %>
+                                <li>
+                                    <a href="<%= item.href %>"
+                                        class="customer-navbar-mobile-link <%= isNavActive(item.href) ? 'is-active' : '' %>">
+                                        <span class="d-inline-flex align-items-center gap-2">
+                                            <i class="bi <%= item.icon %>"></i>
+                                            <span>
+                                                <%= item.label %>
+                                            </span>
+                                        </span>
+
+                                        <% if (item.showBadge) { %>
+                                            <span
+                                              class="customer-navbar-badge cart-badge <%= badgeVisibilityClass %>"
+                                              data-cart-badge
+                                              aria-hidden="<%= safeCartCount > 0 ? 'false' : 'true' %>"
+                                            >
+                                                <%= safeCartCount %>
+                                            </span>
+                                        <% } %>
+                                    </a>
+                                </li>
+                                <% }); %>
+                        </ul>
+
+                        <div class="customer-navbar-mobile-footer">
+                            <% if (typeof currentUser !=="undefined" && currentUser) { %>
+                                <div class="customer-navbar-mobile-user">
+                                    <i class="bi bi-person-circle"></i>
+                                    <span>Hi, <%= currentUser.name %></span>
+                                </div>
+
+                                <form method="POST" action="/auth/logout" class="m-0">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <button class="customer-navbar-mobile-logout" type="submit">
+                                        <i class="bi bi-box-arrow-right"></i>
+                                        Logout
+                                    </button>
+                                </form>
+                                <% } else { %>
+                                    <div class="customer-navbar-mobile-auth">
+                                        <a href="/login" class="customer-navbar-login-btn">Login</a>
+                                        <a href="/register" class="customer-navbar-logout-btn">Register</a>
+                                    </div>
+                                    <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
